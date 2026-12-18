@@ -303,6 +303,10 @@
   [dir="rtl"] .brand h1{letter-spacing:0;}
   @media (prefers-reduced-motion: reduce){ *{animation-duration:.01s !important; transition-duration:.01s !important;} }
 </style>
+<script data-goatcounter="https://mina.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+function trackEvent(name){try{if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:name,event:true});}}catch(e){}}
+</script>
 </head>
 <body>
 <canvas id="snow"></canvas>
@@ -1106,7 +1110,7 @@ function finishCountdown(){
 }
 $("countdown").addEventListener("click",function(){ finishCountdown(); });
 
-function startGame(){
+function startGame(){trackEvent('game-started-'+mode);
   if(counting) return;
   ensureAudio(); sndTap();
   /* Sync the name fields so the share text uses the latest name. */
@@ -1163,7 +1167,7 @@ function wrapTimerStart(){
   wrapRaf=requestAnimationFrame(step);
 }
 function verdictTier(s){ return s>=18 ? 3 : s>=12 ? 2 : s>=6 ? 1 : 0; }
-function endGame(){
+function endGame(){trackEvent('game-finished-'+mode);
   if(!playing) return;
   counting=false; clearCountTimers(); $("countdown").className="countdown";
   playing=false;
@@ -1248,14 +1252,14 @@ function shareMsg(){
   return t("shareText").replace("{s}",s).replace("{m}",m);
 }
 function toast(msg){ var el=$("toast"); el.textContent=msg; el.className="toast show"; setTimeout(function(){ el.className="toast"; },2200); }
-$("shareMain").addEventListener("click",function(){
+$("shareMain").addEventListener("click",function(){trackEvent('challenge-shared-'+mode);
   ensureAudio(); sndTap();
   var endEl=$("playerNameEnd"); if(endEl) setPlayerName(endEl.value, endEl);
   var url=challengeURL(), msg=shareMsg();
   if(navigator.share){ navigator.share({title:"Santa's Gift Rush", text:msg, url:url}).catch(function(){}); }
   else copyLink();
 });
-function copyLink(){
+function copyLink(){trackEvent('challenge-shared-'+mode);
   var endEl=$("playerNameEnd"); if(endEl) setPlayerName(endEl.value, endEl);
   var url=challengeURL();
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(shareMsg()+" "+url).then(function(){ toast(t("copied")); },function(){ fallbackCopy(url); }); }
@@ -1276,16 +1280,16 @@ function verdictShareText(){
   if(nm) return t("verdictShare").replace("{v}",vTxt).replace("{n}",nm).replace("{s}",s).replace("{m}",m);
   return t("verdictShareAnon").replace("{v}",vTxt).replace("{s}",s).replace("{m}",m);
 }
-$("shareVerdict").addEventListener("click",function(){
+$("shareVerdict").addEventListener("click",function(){trackEvent('challenge-shared-'+mode);
   ensureAudio(); sndTap();
   var endEl=$("playerNameEnd"); if(endEl) setPlayerName(endEl.value, endEl);
   var url=challengeURL(), msg=verdictShareText();
   if(navigator.share){ navigator.share({title:"Santa's Gift Rush", text:msg, url:url}).catch(function(){}); }
   else { window.open("https://wa.me/?text="+encodeURIComponent(msg+" "+url),"_blank"); }
 });
-$("shareWa").addEventListener("click",function(){ window.open("https://wa.me/?text="+encodeURIComponent(shareMsg()+" "+challengeURL()),"_blank"); });
-$("shareTg").addEventListener("click",function(){ window.open("https://t.me/share/url?url="+encodeURIComponent(challengeURL())+"&text="+encodeURIComponent(shareMsg()),"_blank"); });
-$("shareX").addEventListener("click",function(){ window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(shareMsg())+"&url="+encodeURIComponent(challengeURL()),"_blank"); });
+$("shareWa").addEventListener("click",function(){trackEvent('challenge-shared-'+mode); window.open("https://wa.me/?text="+encodeURIComponent(shareMsg()+" "+challengeURL()),"_blank"); });
+$("shareTg").addEventListener("click",function(){trackEvent('challenge-shared-'+mode); window.open("https://t.me/share/url?url="+encodeURIComponent(challengeURL())+"&text="+encodeURIComponent(shareMsg()),"_blank"); });
+$("shareX").addEventListener("click",function(){trackEvent('challenge-shared-'+mode); window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(shareMsg())+"&url="+encodeURIComponent(challengeURL()),"_blank"); });
 
 /* ---------- boot ---------- */
 selectMode(mode);
