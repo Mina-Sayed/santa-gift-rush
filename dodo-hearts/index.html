@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>لعبة قلوب دودو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { color-scheme: light; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(560px 380px at 85% -60px, #ffd9e2 0%, rgba(255,217,226,0) 70%),
+      radial-gradient(520px 420px at 8% 108%, #ffe7d6 0%, rgba(255,231,214,0) 70%),
+      linear-gradient(180deg, #fff8f1 0%, #fff1f2 55%, #ffe9ee 100%);
+    background-color: #fff6f0;
+    color: #5c1224;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  body.playing { overflow: hidden; height: 100dvh; padding-bottom: 0; }
+
+  /* soft drifting hearts behind everything */
+  .bg-hearts { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .bg-hearts span {
+    position: absolute; bottom: -60px; opacity: .16;
+    animation: drift linear infinite;
+    will-change: transform;
+  }
+  @keyframes drift {
+    0% { transform: translateY(0) rotate(-8deg); }
+    50% { transform: translateY(-55dvh) translateX(18px) rotate(8deg); }
+    100% { transform: translateY(-115dvh) translateX(-10px) rotate(-6deg); }
+  }
+
+  main { position: relative; z-index: 1; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ---------- start / end ---------- */
+  .wrap {
+    max-width: 560px; margin: 0 auto; padding: 28px 18px 44px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .from-mina {
+    font-weight: 800; font-size: .95rem; color: #b03060;
+    background: rgba(255,255,255,.75); border: 1.5px solid #f6c3d2;
+    padding: 6px 18px; border-radius: 999px;
+  }
+  .big-heart {
+    font-size: 92px; line-height: 1; margin: 22px 0 4px;
+    filter: drop-shadow(0 14px 22px rgba(214,51,108,.35));
+    animation: heartbeat 1.6s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    18% { transform: scale(1.12); }
+    36% { transform: scale(1); }
+    52% { transform: scale(1.08); }
+  }
+  h1 {
+    font-family: "Aref Ruqaa", "Cairo", serif;
+    font-size: clamp(2.1rem, 9vw, 3.1rem); line-height: 1.35;
+    margin: 6px 0 2px; color: #6d1229; font-weight: 700;
+  }
+  .game-name { font-size: 1.25rem; font-weight: 900; color: #d6336c; margin: 2px 0 10px; }
+  .how { font-size: 1.08rem; line-height: 1.9; font-weight: 600; margin: 6px 4px 18px; max-width: 440px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 26px; }
+  .legend .chip {
+    background: rgba(255,255,255,.85); border: 1.5px solid #f3b8ca; border-radius: 18px;
+    padding: 10px 16px; font-weight: 800; font-size: 1rem; color: #7a1730;
+    box-shadow: 0 6px 16px rgba(214,51,108,.10);
+  }
+  .legend .chip b { color: #d6336c; }
+  .love-line { font-size: 1.05rem; font-weight: 700; color: #a4133c; margin: 0 0 20px; line-height: 1.9; }
+
+  .btn {
+    font-family: inherit; cursor: pointer; border: none;
+    background: linear-gradient(180deg, #ef5b8a, #d6336c);
+    color: #fff; font-weight: 900; font-size: 1.3rem;
+    padding: 16px 44px; border-radius: 999px; min-height: 60px;
+    box-shadow: 0 12px 26px rgba(214,51,108,.38), inset 0 1px 0 rgba(255,255,255,.45);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.02); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 3px solid #8a1030; outline-offset: 3px; }
+
+  /* ---------- game ---------- */
+  #gameScreen.active { display: flex; flex-direction: column; height: 100dvh; }
+  .hud {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+    background: rgba(255,248,241,.88); backdrop-filter: blur(6px);
+    border-bottom: 1.5px solid #f6c3d2; z-index: 5;
+  }
+  .hud-row {
+    max-width: 640px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .stat {
+    background: #fff; border: 1.5px solid #f3b8ca; border-radius: 16px;
+    padding: 6px 16px; font-weight: 900; font-size: 1.15rem; color: #7a1730;
+    min-width: 104px; text-align: center; box-shadow: 0 4px 12px rgba(214,51,108,.10);
+  }
+  .stat small { display: block; font-size: .72rem; font-weight: 800; color: #c0507a; line-height: 1.2; }
+  .stat.pop { animation: statpop .3s ease; }
+  @keyframes statpop { 40% { transform: scale(1.14); } }
+  .stat.time-low { color: #c2255c; border-color: #ef5b8a; animation: timepulse .8s ease-in-out infinite; }
+  @keyframes timepulse { 50% { transform: scale(1.06); } }
+  .goal-label { font-weight: 900; color: #a4133c; font-size: .95rem; text-align: center; }
+  .progress {
+    max-width: 640px; margin: 10px auto 2px; height: 18px; position: relative;
+    background: #ffe0e9; border: 1.5px solid #f3b8ca; border-radius: 999px;
+  }
+  .progress-track { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
+  .progress-fill {
+    position: absolute; inset: 0; inset-inline-start: 0; width: 0%;
+    background: linear-gradient(90deg, #ff8fab, #d6336c);
+    border-radius: 999px; transition: width .35s ease;
+  }
+  .progress-heart {
+    position: absolute; top: 50%; inset-inline-start: 0%;
+    transform: translate(50%, -50%); font-size: 20px; line-height: 1;
+    transition: inset-inline-start .35s ease; pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(163,19,60,.4));
+  }
+
+  #arena { position: relative; flex: 1; overflow: hidden; touch-action: manipulation; }
+  .fall-item {
+    position: absolute; top: 0; left: 0;
+    width: 72px; height: 72px; min-height: 72px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 46px; line-height: 1;
+    background: transparent; border: none; padding: 0; cursor: pointer;
+    font-family: inherit; will-change: transform;
+    filter: drop-shadow(0 8px 12px rgba(163,19,60,.28));
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  .fall-item.golden {
+    font-size: 50px;
+    filter: drop-shadow(0 0 14px rgba(245,180,0,.85)) drop-shadow(0 8px 12px rgba(163,19,60,.25));
+  }
+  .fall-item.golden::after {
+    content: "✨"; position: absolute; top: -4px; inset-inline-end: -2px; font-size: 22px;
+  }
+  .fall-item:focus-visible { outline: 3px solid #8a1030; outline-offset: -6px; border-radius: 50%; }
+
+  .float-points {
+    position: absolute; z-index: 6; pointer-events: none;
+    font-weight: 900; font-size: 1.5rem; color: #c2255c;
+    text-shadow: 0 2px 0 #fff, 0 4px 10px rgba(194,37,92,.35);
+    transform: translate(-50%, -50%);
+    animation: floatup .9s ease-out forwards;
+  }
+  @keyframes floatup {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); }
+    20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -170%) scale(1); }
+  }
+  .burst { position: absolute; z-index: 6; pointer-events: none; font-size: 20px; transform: translate(-50%,-50%); }
+
+  .milestone {
+    position: absolute; z-index: 8; top: 34%; left: 50%;
+    transform: translate(-50%, -50%) scale(.85);
+    width: min(88vw, 440px); text-align: center; pointer-events: none;
+    background: rgba(255,255,255,.94); border: 2px solid #f08bb0; border-radius: 24px;
+    padding: 18px 20px; font-size: 1.3rem; font-weight: 900; line-height: 1.8; color: #8a1030;
+    box-shadow: 0 18px 40px rgba(163,19,60,.28);
+    opacity: 0; transition: opacity .25s ease, transform .25s ease;
+  }
+  .milestone.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* ---------- end ---------- */
+  .rain { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .rain span { position: absolute; top: -70px; animation: rainfall linear forwards; will-change: transform; }
+  @keyframes rainfall {
+    0% { transform: translateY(0) rotate(-10deg); opacity: 0; }
+    8% { opacity: 1; }
+    100% { transform: translateY(115dvh) rotate(14deg); opacity: .9; }
+  }
+  .end-card {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,.92); border: 2px solid #f3b8ca; border-radius: 28px;
+    padding: 26px 24px 30px; max-width: 520px; width: 100%;
+    box-shadow: 0 22px 48px rgba(163,19,60,.18);
+  }
+  .end-emoji { font-size: 64px; line-height: 1.15; }
+  .end-card h2 {
+    font-family: "Aref Ruqaa", "Cairo", serif; font-weight: 700;
+    font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.4; margin: 4px 0 6px; color: #6d1229;
+  }
+  .final-score {
+    display: inline-block; background: #ffe3ec; border: 1.5px solid #f08bb0; color: #8a1030;
+    font-weight: 900; font-size: 1.15rem; border-radius: 999px; padding: 8px 22px; margin: 8px 0 16px;
+  }
+  .final-msg { font-size: 1.18rem; line-height: 2.05; font-weight: 700; margin: 0 0 8px; }
+  .signature { font-family: "Aref Ruqaa", "Cairo", serif; font-size: 1.5rem; color: #a4133c; margin: 10px 0 24px; }
+
+  @media (max-width: 420px) {
+    .stat { min-width: 92px; padding: 6px 10px; font-size: 1.05rem; }
+    .big-heart { font-size: 76px; }
+    .btn { width: 100%; max-width: 360px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-hearts span, .big-heart { animation: none; }
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-hearts" id="bgHearts" aria-hidden="true"></div>
+<div class="rain" id="rain" aria-hidden="true" hidden></div>
+
+<main>
+  <!-- ======= start ======= -->
+  <section class="screen active" id="startScreen">
+    <div class="wrap">
+      <div class="from-mina">من مينا، بحب ❤️🫂</div>
+      <div class="big-heart" aria-hidden="true">💗</div>
+      <h1>مفاجأة صغيرة لدودو</h1>
+      <p class="game-name">اصطادي قلوب مينا يا دودو ❤️💕</p>
+      <p class="how">القلوب والأحضان هتنزل عليكي من فوق، دوسي عليها واصطاديها قبل ما توصل لتحت، واجمعي ٣٠ نقطة يا روح قلبي 🤗</p>
+      <div class="legend" aria-label="قيمة كل حاجة">
+        <span class="chip">❤️ القلب بـ <b>نقطة</b></span>
+        <span class="chip">🫂 الحضن بـ <b>٣ نقط</b></span>
+        <span class="chip">💛 الذهبي بـ <b>٥ نقط</b></span>
+      </div>
+      <p class="love-line">بحبك يا دودو، يا أجمل بداية في الدنيا 💗🫂<br>جاهزة تصطادي قلبي؟ هو أصلًا بقى بتاعك 🤗❤️</p>
+      <button class="btn" id="startBtn" type="button">ابدئي يا دودو ❤️</button>
+    </div>
+  </section>
+
+  <!-- ======= game ======= -->
+  <section class="screen" id="gameScreen" aria-label="لعبة اصطياد القلوب">
+    <div class="hud">
+      <div class="hud-row">
+        <div class="stat" id="scoreStat"><small>نقطك يا دودو ❤️</small><span id="scoreVal">٠</span></div>
+        <div class="goal-label">الهدف ٣٠ نقطة 💗<br>بحبك يا دودو 🫂</div>
+        <div class="stat" id="timeStat"><small>الوقت ⏳</small><span id="timeVal">٤٥</span></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="تقدمك نحو ٣٠ نقطة" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="progressBar">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-heart" id="progressHeart" aria-hidden="true">💗</div>
+      </div>
+    </div>
+    <div id="arena">
+      <div class="milestone" id="milestone" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ======= end ======= -->
+  <section class="screen" id="endScreen">
+    <div class="wrap">
+      <div class="end-card">
+        <div class="end-emoji" aria-hidden="true">🫂💗🤗</div>
+        <h2 id="endTitle">كسبتي قلبي كله يا دودو</h2>
+        <div class="final-score" id="finalScore">جمعتي ٣٠ نقطة ❤️</div>
+        <p class="final-msg">كسبتي يا دودو ❤️ بس الحقيقة إن أنا اللي كسبان، كسبت ضحكتك وقربك وأجمل بداية ممكنة. حضن كبير ليكي يا روح قلبي 🫂 بحبك يا دودو، ولسه عندي مفاجآت حلوة ليكي... استني بكره ♥️</p>
+        <p class="signature">— مينا</p>
+        <button class="btn" id="replayBtn" type="button">العبى تاني يا دودو 💕</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var GOAL = 30;
+  var DURATION = 45; // seconds
+  var MILESTONES = [
+    { at: 10, text: "كل قلب بتصطاديه بيقولك بحبك يا دودو ❤️" },
+    { at: 20, text: "يا روح قلبي، إنتي أجمل حاجة حصلتلي 🫂" },
+    { at: 30, text: "خلاص، قلبي كله بقى معاكي يا أجمل دودو في الدنيا 💗" }
+  ];
+  var HEARTS = ["❤️", "💕", "💗", "💖", "♥️", "💓"];
+
+  var startScreen = document.getElementById("startScreen");
+  var gameScreen = document.getElementById("gameScreen");
+  var endScreen = document.getElementById("endScreen");
+  var arena = document.getElementById("arena");
+  var scoreVal = document.getElementById("scoreVal");
+  var timeVal = document.getElementById("timeVal");
+  var scoreStat = document.getElementById("scoreStat");
+  var timeStat = document.getElementById("timeStat");
+  var progressBar = document.getElementById("progressBar");
+  var progressFill = document.getElementById("progressFill");
+  var progressHeart = document.getElementById("progressHeart");
+  var milestoneEl = document.getElementById("milestone");
+  var endTitle = document.getElementById("endTitle");
+  var finalScore = document.getElementById("finalScore");
+  var rain = document.getElementById("rain");
+
+  var AR_DIGITS = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+  }
+  function rand(min, max) { return min + Math.random() * (max - min); }
+
+  /* decorative background hearts */
+  (function bgHearts() {
+    var box = document.getElementById("bgHearts");
+    var glyphs = ["❤️", "💕", "💗", "🫂", "🤗", "💖"];
+    for (var i = 0; i < 16; i++) {
+      var s = document.createElement("span");
+      s.textContent = glyphs[i % glyphs.length];
+      s.style.left = rand(2, 94) + "%";
+      s.style.fontSize = rand(20, 46) + "px";
+      s.style.animationDuration = rand(14, 30) + "s";
+      s.style.animationDelay = (-rand(0, 28)) + "s";
+      box.appendChild(s);
+    }
+  })();
+
+  /* ---------- game state ---------- */
+  var items = [];
+  var score = 0;
+  var elapsed = 0;          // seconds of play so far
+  var spawnIn = 0;          // seconds until next spawn
+  var rafId = null;
+  var lastTs = null;
+  var finishing = false;
+  var milestoneTimer = null;
+  var shownMilestones = {};
+
+  function showScreen(which) {
+    [startScreen, gameScreen, endScreen].forEach(function (s) {
+      s.classList.toggle("active", s === which);
+    });
+    document.body.classList.toggle("playing", which === gameScreen);
+    if (which !== gameScreen) window.scrollTo(0, 0);
+  }
+
+  function updateHud() {
+    scoreVal.textContent = arNum(score);
+    var left = Math.max(0, Math.ceil(DURATION - elapsed));
+    timeVal.textContent = arNum(left);
+    timeStat.classList.toggle("time-low", left <= 10 && !finishing);
+    var pct = Math.min(100, (score / GOAL) * 100);
+    progressFill.style.width = pct + "%";
+    progressHeart.style.insetInlineStart = pct + "%";
+    progressBar.setAttribute("aria-valuenow", String(Math.min(score, GOAL)));
+  }
+
+  function pickKind() {
+    var r = Math.random();
+    if (r < 0.06) return { glyph: "💛", value: 5, golden: true, label: "قلب ذهبي بخمس نقط" };
+    if (r < 0.22) return { glyph: "🫂", value: 3, golden: false, label: "حضن بتلات نقط" };
+    return { glyph: HEARTS[Math.floor(Math.random() * HEARTS.length)], value: 1, golden: false, label: "قلب بنقطة" };
+  }
+
+  function spawn() {
+    var w = arena.clientWidth;
+    if (!w) return;
+    var kind = pickKind();
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = "fall-item" + (kind.golden ? " golden" : "");
+    el.textContent = kind.glyph;
+    el.setAttribute("aria-label", "اصطادي " + kind.label);
+    var size = 72;
+    var item = {
+      el: el,
+      value: kind.value,
+      x: rand(4, Math.max(8, w - size - 4)),
+      y: -size - 10,
+      vy: (arena.clientHeight + size + 30) / rand(3.4, 5.0), // px per second
+      swayAmp: rand(8, 26),
+      swaySpeed: rand(1.2, 2.4),
+      phase: rand(0, Math.PI * 2),
+      dead: false
+    };
+    el.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      collect(item);
+    });
+    el.addEventListener("click", function () { collect(item); });
+    arena.appendChild(el);
+    items.push(item);
+    place(item, 0);
+  }
+
+  function place(item, t) {
+    var sway = Math.sin(t * item.swaySpeed + item.phase) * item.swayAmp;
+    var rot = Math.sin(t * item.swaySpeed + item.phase) * 10;
+    item.el.style.transform =
+      "translate(" + (item.x + sway) + "px," + item.y + "px) rotate(" + rot + "deg)";
+  }
+
+  function burst(x, y) {
+    var glyphs = ["💕", "❤️", "✨", "💗"];
+    for (var i = 0; i < 6; i++) {
+      (function (i) {
+        var s = document.createElement("span");
+        s.className = "burst";
+        s.textContent = glyphs[i % glyphs.length];
+        s.style.left = x + "px";
+        s.style.top = y + "px";
+        arena.appendChild(s);
+        var ang = (i / 6) * Math.PI * 2 + rand(-0.3, 0.3);
+        var dist = rand(38, 68);
+        var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 18;
+        if (s.animate) {
+          s.animate([
+            { transform: "translate(-50%,-50%) scale(.6)", opacity: 1 },
+            { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(1.15)", opacity: 0 }
+          ], { duration: 620, easing: "ease-out" }).onfinish = function () { s.remove(); };
+        } else {
+          setTimeout(function () { s.remove(); }, 300);
+        }
+      })(i);
+    }
+  }
+
+  function showMilestone(text, holdMs) {
+    milestoneEl.textContent = text;
+    milestoneEl.classList.add("show");
+    if (milestoneTimer) clearTimeout(milestoneTimer);
+    milestoneTimer = setTimeout(function () {
+      milestoneEl.classList.remove("show");
+    }, holdMs || 1900);
+  }
+
+  function collect(item) {
+    if (item.dead || finishing) return;
+    item.dead = true;
+    var cx = item.x + 36, cy = item.y + 36;
+    item.el.remove();
+
+    var prev = score;
+    score += item.value;
+    updateHud();
+    scoreStat.classList.remove("pop");
+    void scoreStat.offsetWidth;
+    scoreStat.classList.add("pop");
+    if (navigator.vibrate) navigator.vibrate(item.value >= 3 ? 35 : 15);
+
+    var tag = document.createElement("span");
+    tag.className = "float-points";
+    tag.textContent = "+" + arNum(item.value) + (item.value >= 3 ? " 🫂" : " ❤️");
+    tag.style.left = cx + "px";
+    tag.style.top = cy + "px";
+    arena.appendChild(tag);
+    setTimeout(function () { tag.remove(); }, 950);
+    burst(cx, cy);
+
+    MILESTONES.forEach(function (m) {
+      if (prev < m.at && score >= m.at && !shownMilestones[m.at]) {
+        shownMilestones[m.at] = true;
+        showMilestone(m.text, m.at >= GOAL ? 2100 : 1900);
+      }
+    });
+
+    if (score >= GOAL) {
+      finishing = true;
+      updateHud();
+      setTimeout(function () { endGame(true); }, 2200);
+    }
+  }
+
+  function frame(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    elapsed += dt;
+
+    if (!finishing) {
+      spawnIn -= dt;
+      if (spawnIn <= 0) {
+        spawn();
+        // a touch faster as the clock runs down, always gentle
+        var base = elapsed > 30 ? 0.62 : 0.78;
+        spawnIn = base + rand(0, 0.25);
+      }
+      if (elapsed >= DURATION) {
+        endGame(score >= GOAL);
+        return;
+      }
+    }
+
+    var h = arena.clientHeight;
+    for (var i = items.length - 1; i >= 0; i--) {
+      var item = items[i];
+      if (item.dead) { items.splice(i, 1); continue; }
+      item.y += item.vy * dt;
+      if (item.y > h + 20) {
+        item.el.remove();
+        items.splice(i, 1);
+        continue;
+      }
+      place(item, elapsed);
+    }
+
+    updateHud();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function clearArena() {
+    items.forEach(function (item) { item.el.remove(); });
+    items = [];
+    var leftovers = arena.querySelectorAll(".float-points, .burst");
+    leftovers.forEach(function (n) { n.remove(); });
+    milestoneEl.classList.remove("show");
+    if (milestoneTimer) clearTimeout(milestoneTimer);
+  }
+
+  function startGame() {
+    stopRain();
+    if (rafId) cancelAnimationFrame(rafId);
+    clearArena();
+    score = 0;
+    elapsed = 0;
+    spawnIn = 0.15;
+    finishing = false;
+    shownMilestones = {};
+    lastTs = null;
+    showScreen(gameScreen);
+    updateHud();
+    // a first little welcome of hearts so she is never waiting
+    setTimeout(spawn, 60);
+    setTimeout(spawn, 420);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  /* ---------- end screen rain ---------- */
+  var rainTimer = null;
+  function startRain() {
+    rain.hidden = false;
+    rain.innerHTML = "";
+    var glyphs = ["❤️", "💕", "🫂", "💗", "🤗", "💖", "♥️"];
+    function drop() {
+      var s = document.createElement("span");
+      s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      s.style.left = rand(1, 95) + "%";
+      s.style.fontSize = rand(24, 52) + "px";
+      s.style.animationDuration = rand(2.8, 5.2) + "s";
+      rain.appendChild(s);
+      setTimeout(function () { s.remove(); }, 5400);
+    }
+    for (var i = 0; i < 14; i++) setTimeout(drop, i * 140);
+    rainTimer = setInterval(drop, 320);
+  }
+  function stopRain() {
+    if (rainTimer) clearInterval(rainTimer);
+    rainTimer = null;
+    rain.hidden = true;
+    rain.innerHTML = "";
+  }
+
+  function endGame(won) {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    clearArena();
+    endTitle.textContent = won
+      ? "كسبتي قلبي كله يا دودو 💗"
+      : "قلبي كله ليكي برضه يا دودو 💗";
+    finalScore.textContent = "جمعتي " + arNum(score) + " نقطة ❤️🫂";
+    showScreen(endScreen);
+    startRain();
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("replayBtn").addEventListener("click", startGame);
+})();
+</script>
+</body>
+</html>
