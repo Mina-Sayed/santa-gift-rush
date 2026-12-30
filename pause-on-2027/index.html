@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#070b24" />
+<meta name="description" content="وقّف السبعة في مكانها وكمّل 2027! لعبة رأس السنة — Pause the swinging 7, land it in its slot, and challenge your friends to beat your score." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Pause on 2027" />
+<meta property="og:title" content="Pause on 2027 — وقّفها على 2027" />
+<meta property="og:description" content="السبعة بتتأرجح… دوس في اللحظة الصح وحطّها في مكانها! تقدر توقّفها عند 100%؟" />
+<meta property="og:url" content="https://mina-sayed.github.io/santa-gift-rush/pause-on-2027/" />
+<meta property="og:image" content="https://mina-sayed.github.io/santa-gift-rush/pause-on-2027/assets/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Pause on 2027 — وقّفها على 2027" />
+<meta name="twitter:description" content="السبعة بتتأرجح… دوس في اللحظة الصح وحطّها في مكانها! تقدر توقّفها عند 100%؟" />
+<meta name="twitter:image" content="https://mina-sayed.github.io/santa-gift-rush/pause-on-2027/assets/og.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b24'/%3E%3Ctext x='32' y='47' font-family='Arial,sans-serif' font-size='42' font-weight='900' fill='%23ffd34d' text-anchor='middle'%3E7%3C/text%3E%3C/svg%3E" />
+<title>Pause on 2027 — وقّفها على 2027</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: #070b24; overflow-x: hidden; overflow-x: clip; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background:
+      radial-gradient(120% 70% at 50% -10%, #1c2560 0%, #10173f 42%, #070b24 78%);
+    background-color: #070b24;
+    color: #f4f1e4;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+    overflow-x: hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  #fw { position: fixed; left: 0; top: 0; width: 100%; max-width: 100vw; height: 100%; height: 100dvh; z-index: 0; pointer-events: none; }
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: 600px; margin: 0 auto;
+    padding: 10px 16px 28px;
+    display: flex; flex-direction: column; align-items: stretch;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+  .clock {
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800; font-size: 17px; letter-spacing: .14em;
+    color: #ffd34d;
+    background: rgba(10, 14, 42, .72);
+    border: 1px solid rgba(255, 211, 77, .45);
+    border-radius: 999px; padding: 7px 14px;
+    box-shadow: 0 0 18px rgba(255, 190, 60, .18) inset;
+  }
+  .clock .colon { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .clock.flip { animation: flip .55s ease; }
+  @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(88deg) scale(1.12); } 100% { transform: rotateX(0); } }
+  .controls { display: flex; gap: 8px; }
+  .ctl {
+    min-width: 44px; min-height: 44px; padding: 0 14px;
+    border-radius: 999px; cursor: pointer;
+    background: rgba(20, 27, 74, .8); color: #f4f1e4;
+    border: 1px solid rgba(244, 241, 228, .28);
+    font: inherit; font-weight: 700; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .ctl:active { transform: scale(.96); }
+  .ctl svg { width: 20px; height: 20px; fill: currentColor; }
+
+  /* ---------- headings ---------- */
+  h1 {
+    margin: 8px 0 2px; text-align: center;
+    font-size: clamp(30px, 8.4vw, 46px); font-weight: 900; line-height: 1.15;
+    letter-spacing: .01em;
+  }
+  h1 .gold { color: #ffd34d; }
+  .sub { margin: 0; text-align: center; color: #c9cdf0; font-size: clamp(15px, 4.2vw, 18px); font-weight: 600; }
+
+  .challenge {
+    display: none; margin: 12px auto 0; text-align: center;
+    background: rgba(255, 211, 77, .14); color: #ffe08a;
+    border: 1px solid rgba(255, 211, 77, .55);
+    border-radius: 14px; padding: 9px 16px; font-weight: 800; font-size: 16px;
+  }
+  .challenge.show { display: block; }
+
+  /* ---------- HUD ---------- */
+  .hud { display: flex; justify-content: center; gap: 8px; margin: 14px 0 2px; flex-wrap: wrap; }
+  .chip {
+    background: rgba(13, 18, 54, .78); border: 1px solid rgba(201, 205, 240, .25);
+    border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; color: #dfe3ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip b { color: #ffd34d; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+  /* ---------- stage ---------- */
+  .stage {
+    position: relative;
+    height: clamp(252px, 40dvh, 348px);
+    margin-top: 4px;
+    cursor: pointer;
+  }
+  .numerals {
+    direction: ltr;
+    position: absolute; left: 0; right: 0;
+    top: clamp(96px, 15dvh, 132px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(92px, 27vw, 156px);
+    font-weight: 900; line-height: 1; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .n202 { color: #f7f3df; text-shadow: 0 6px 34px rgba(120, 140, 255, .45); }
+  .slot {
+    position: relative;
+    width: .66em; height: 1.04em;
+    margin-inline-start: .03em;
+    border: 4px dotted rgba(255, 211, 77, .75);
+    border-radius: .16em;
+    display: flex; align-items: center; justify-content: center;
+    transition: box-shadow .12s ease, border-color .12s ease, background .12s ease;
+  }
+  .slot .ghost { color: rgba(255, 224, 138, .13); }
+  .slot.hot {
+    border-color: #ffd34d;
+    background: rgba(255, 211, 77, .12);
+    box-shadow: 0 0 34px rgba(255, 205, 70, .55);
+  }
+  .slot.landed { border-style: solid; border-color: #ffd34d; background: rgba(255, 211, 77, .14); }
+  .seven {
+    position: absolute; left: 0; top: 0; z-index: 3;
+    font-size: clamp(92px, 27vw, 156px);
+    font-weight: 900; line-height: 1; color: #ffd34d;
+    text-shadow: 0 0 26px rgba(255, 190, 50, .65), 0 8px 30px rgba(0,0,0,.45);
+    will-change: transform;
+    pointer-events: none;
+  }
+  .string {
+    position: absolute; left: 0; top: 0; z-index: 2;
+    width: 2px; height: 10px;
+    background: linear-gradient(rgba(244,241,228,.05), rgba(244,241,228,.55));
+    transform-origin: 50% 0;
+    pointer-events: none;
+  }
+  .pivot {
+    position: absolute; z-index: 2; width: 10px; height: 10px; border-radius: 50%;
+    background: #ffd34d; box-shadow: 0 0 12px rgba(255,205,70,.9);
+    transform: translate(-50%, -50%); pointer-events: none;
+  }
+  .skyline { position: absolute; left: -16px; right: -16px; bottom: -2px; z-index: 1; pointer-events: none; }
+  .skyline svg { display: block; width: 100%; height: 64px; }
+
+  .pop {
+    position: absolute; z-index: 4; left: 50%; bottom: 44px;
+    width: max-content; max-width: 94%;
+    text-align: center; pointer-events: none;
+    background: rgba(7, 10, 36, .82);
+    border: 1.5px solid rgba(255, 211, 77, .65);
+    border-radius: 20px; padding: 8px 26px 11px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.55);
+    opacity: 0; transform: translate(-50%, 10px) scale(.92);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .pop.show { opacity: 1; transform: translate(-50%, 0); }
+  .pop .pct {
+    display: block; direction: ltr;
+    font-size: clamp(46px, 13.5vw, 64px); font-weight: 900; line-height: 1; color: #ffd34d;
+    text-shadow: 0 4px 30px rgba(0,0,0,.7), 0 0 34px rgba(255,190,50,.5);
+    font-variant-numeric: tabular-nums;
+  }
+  .pop .verdict { display: block; margin-top: 4px; font-size: clamp(17px, 5vw, 22px); font-weight: 800; color: #fff7dd; text-shadow: 0 2px 14px rgba(0,0,0,.8); }
+  .pop .happy { display: none; margin-top: 2px; font-size: clamp(15px, 4.4vw, 19px); font-weight: 900; letter-spacing: .12em; color: #9df0c0; text-shadow: 0 2px 14px rgba(0,0,0,.8); }
+  .pop.perfect .happy { display: block; }
+
+  .roundflash {
+    position: absolute; z-index: 4; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(26px, 7.5vw, 38px); font-weight: 900; color: #fff7dd;
+    text-shadow: 0 3px 22px rgba(0,0,0,.85);
+    opacity: 0; pointer-events: none; transition: opacity .15s ease;
+  }
+  .roundflash.show { opacity: 1; }
+
+  /* ---------- action + round scores ---------- */
+  .action {
+    margin-top: 14px; width: 100%; min-height: 66px;
+    border: none; border-radius: 20px; cursor: pointer;
+    background: linear-gradient(180deg, #ffe08a, #ffb52e);
+    color: #2a1a00; font: inherit;
+    font-size: clamp(21px, 6vw, 26px); font-weight: 900; letter-spacing: .02em;
+    box-shadow: 0 10px 34px rgba(255, 175, 40, .38), 0 3px 0 #b97a08;
+  }
+  .action:active { transform: translateY(2px); box-shadow: 0 6px 22px rgba(255,175,40,.35), 0 1px 0 #b97a08; }
+  .action[hidden] { display: none; }
+  .hint { text-align: center; color: #9aa2d8; font-size: 13.5px; font-weight: 600; margin: 9px 0 0; }
+  .rounds { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+  .rscore {
+    min-width: 86px; text-align: center;
+    background: rgba(13, 18, 54, .78); border: 1px solid rgba(201,205,240,.22);
+    border-radius: 14px; padding: 7px 10px; color: #aab1e6; font-size: 13px; font-weight: 700;
+  }
+  .rscore b { display: block; font-size: 19px; color: #f4f1e4; font-variant-numeric: tabular-nums; direction: ltr; }
+  .rscore.done { border-color: rgba(255,211,77,.55); color: #ffe08a; }
+  .rscore.done b { color: #ffd34d; }
+  .rscore.current { border-color: rgba(157,240,192,.6); }
+
+  /* ---------- result ---------- */
+  .result { display: none; margin-top: 20px; }
+  .result.show { display: block; }
+  .card {
+    position: relative; overflow: hidden;
+    max-width: 392px; margin: 0 auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 26px;
+    border: 2px solid rgba(255, 211, 77, .8);
+    outline: 1px solid rgba(255, 211, 77, .3); outline-offset: -9px;
+    background:
+      radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 84% 12%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(2px 2px at 68% 30%, rgba(255,224,138,.9) 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 28% 38%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(2px 2px at 92% 44%, rgba(255,255,255,.75) 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 6% 52%, rgba(255,224,138,.8) 50%, transparent 51%),
+      radial-gradient(120% 80% at 50% 0%, #232d74 0%, #121a4d 48%, #080d2c 100%);
+    background-color: #0b1138;
+    padding: 26px 22px 0;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  }
+  .card .cardclock { direction: ltr; font-weight: 800; letter-spacing: .16em; color: #9df0c0; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .card .year {
+    direction: ltr; margin-top: 2px;
+    font-size: clamp(72px, 21vw, 104px); font-weight: 900; line-height: 1.05; letter-spacing: -.01em;
+    color: #f7f3df; text-shadow: 0 6px 34px rgba(120,140,255,.5);
+    font-variant-numeric: tabular-nums;
+  }
+  .card .year .y7 { color: #ffd34d; text-shadow: 0 0 30px rgba(255,190,50,.7); }
+  .card .bigscore {
+    direction: ltr; margin-top: 2px;
+    font-size: clamp(64px, 19vw, 92px); font-weight: 900; line-height: 1; color: #ffd34d;
+    text-shadow: 0 0 38px rgba(255,190,50,.55);
+    font-variant-numeric: tabular-nums;
+  }
+  .card .cardverdict { margin-top: 6px; font-size: clamp(19px, 5.6vw, 24px); font-weight: 900; color: #fff7dd; }
+  .card .beat { display: none; margin-top: 8px; background: rgba(157,240,192,.16); border: 1px solid rgba(157,240,192,.65); color: #b9f6d2; font-weight: 800; border-radius: 999px; padding: 5px 14px; font-size: 14.5px; }
+  .card .beat.show { display: block; }
+  .card .word {
+    margin-top: 14px;
+    border: 1.5px dashed rgba(255,211,77,.7); border-radius: 16px;
+    padding: 9px 20px 11px; background: rgba(255,211,77,.08);
+  }
+  .card .word small { display: block; color: #c9cdf0; font-size: 13px; font-weight: 700; }
+  .card .word strong { display: block; font-size: clamp(24px, 7vw, 32px); font-weight: 900; color: #ffe08a; line-height: 1.25; }
+  .card .meta { margin-top: 14px; color: #c9cdf0; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .card .credit { margin-top: auto; padding-bottom: 34px; color: #aab1e6; font-size: 13px; font-weight: 700; position: relative; z-index: 2; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
+  .card .cardsky { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none; }
+  .card .cardsky svg { display: block; width: 100%; height: 52px; }
+
+  .share-row { display: flex; gap: 9px; margin-top: 16px; flex-wrap: wrap; }
+  .share-btn {
+    flex: 1 1 30%; min-height: 54px; padding: 8px 10px;
+    border-radius: 16px; cursor: pointer; font: inherit; font-weight: 900; font-size: 16.5px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    text-decoration: none; border: 1px solid transparent;
+  }
+  .share-btn.main { flex-basis: 100%; background: linear-gradient(180deg, #ffe08a, #ffb52e); color: #2a1a00; box-shadow: 0 10px 30px rgba(255,175,40,.35); font-size: 19px; min-height: 60px; }
+  .share-btn.wa { background: #1faa55; color: #ffffff; }
+  .share-btn.x { background: #10142e; color: #f4f1e4; border-color: rgba(244,241,228,.35); }
+  .share-btn.copy { background: rgba(20,27,74,.9); color: #f4f1e4; border-color: rgba(244,241,228,.3); }
+  .share-btn:active { transform: scale(.97); }
+  .again {
+    width: 100%; min-height: 56px; margin-top: 10px;
+    border-radius: 16px; cursor: pointer; font: inherit; font-weight: 900; font-size: 18px;
+    background: transparent; color: #ffe08a; border: 2px solid rgba(255,211,77,.65);
+  }
+  .again:active { transform: scale(.98); }
+  .fallback { display: none; margin-top: 12px; }
+  .fallback.show { display: block; }
+  .fallback input {
+    width: 100%; min-height: 48px; border-radius: 12px; padding: 10px 12px;
+    background: #0d1236; color: #f4f1e4; border: 1px solid rgba(244,241,228,.35);
+    font: inherit; font-size: 15px;
+  }
+  .toast {
+    position: fixed; z-index: 5; left: 50%; bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: #fff7dd; color: #241a00; font-weight: 800; font-size: 15px;
+    border-radius: 999px; padding: 11px 20px; box-shadow: 0 14px 36px rgba(0,0,0,.5);
+    transition: opacity .2s ease, transform .2s ease; max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { text-align: center; color: #7e86c2; font-size: 13px; font-weight: 600; margin-top: 22px; }
+
+  @media (min-width: 700px) {
+    .wrap { padding-top: 22px; }
+    .stage { height: 356px; }
+  }
+  body.playing { overflow: hidden; height: 100dvh; touch-action: none; overscroll-behavior: none; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #9df0c0; outline-offset: 3px; }
+  .roundflash { align-items: flex-start; padding-top: 4px; font-size: clamp(20px, 5.5vw, 28px); }
+  @media (max-height: 700px) {
+    .wrap { padding-top: 6px; padding-bottom: 14px; }
+    h1 { font-size: clamp(24px, 6.5vw, 34px); margin-top: 2px; }
+    .sub { font-size: 14px; }
+    .challenge { margin-top: 8px; padding: 7px 12px; font-size: 14.5px; }
+    .hud { margin-top: 8px; }
+    .chip { padding: 4px 11px; font-size: 13px; }
+    .stage { height: clamp(196px, 34dvh, 252px); }
+    .numerals { top: clamp(48px, 9dvh, 76px); font-size: clamp(68px, min(24vw, 30dvh), 118px); }
+    .seven { font-size: clamp(68px, min(24vw, 30dvh), 118px); }
+    .skyline svg { height: 42px; }
+    .pop { bottom: 30px; padding: 6px 20px 8px; }
+    .pop .pct { font-size: clamp(36px, 11vw, 50px); }
+    .action { min-height: 56px; margin-top: 8px; }
+    .hint { margin-top: 6px; }
+    .rounds { margin-top: 8px; }
+    .rscore { padding: 5px 8px; }
+    .rscore b { font-size: 16px; }
+  }
+  @media (max-height: 500px) {
+    .sub, .hint { display: none; }
+    h1 { font-size: 24px; }
+    .challenge { margin-top: 6px; padding: 5px 12px; font-size: 13.5px; }
+    .hud { margin-top: 6px; }
+    .stage { height: clamp(128px, 34dvh, 172px); }
+    .numerals { top: 24px; font-size: clamp(52px, min(18vw, 23dvh), 92px); }
+    .seven { font-size: clamp(52px, min(18vw, 23dvh), 92px); }
+    .action { min-height: 50px; }
+    footer { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .clock .colon { animation: none; }
+    .pop, .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="fw" aria-hidden="true"></canvas>
+
+<main class="wrap">
+  <div class="topbar">
+    <div class="clock" id="clock" aria-hidden="true"><span id="ch">23</span><span class="colon">:</span><span id="cm">59</span><span class="colon">:</span><span id="cs">59</span></div>
+    <div class="controls">
+      <button class="ctl" id="muteBtn" type="button" aria-label="Mute"></button>
+      <button class="ctl" id="langBtn" type="button">EN</button>
+    </div>
+  </div>
+
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="challenge" id="challenge"></div>
+
+  <div class="hud">
+    <span class="chip" id="hudRound"></span>
+    <span class="chip" id="hudTry"></span>
+    <span class="chip" id="hudBest"></span>
+    <span class="chip" id="hudCountdown"></span>
+  </div>
+
+  <section class="stage" id="stage" aria-label="Pause on 2027 game stage">
+    <div class="numerals" aria-hidden="true">
+      <span class="n202">202</span><span class="slot" id="slot"><span class="ghost">7</span></span>
+    </div>
+    <div class="string" id="string" aria-hidden="true"></div>
+    <div class="pivot" id="pivot" aria-hidden="true"></div>
+    <div class="seven" id="seven" aria-hidden="true">7</div>
+    <div class="skyline" aria-hidden="true">
+      <svg viewBox="0 0 600 64" preserveAspectRatio="none">
+        <path fill="#05081e" d="M0 64V38h34V22h26v16h18V14h30v24h22V28h28v10h20V10h34v28h24V24h30v14h20V16h32v22h24V30h28v8h20V12h32v26h24V26h30v12h22V18h30v20h24V32h28v6h20V20h30v18h26v26z"/>
+        <g fill="#ffd97a">
+          <rect x="44" y="28" width="4" height="5" opacity=".9"/><rect x="88" y="20" width="4" height="5" opacity=".6"/>
+          <rect x="128" y="34" width="4" height="5" opacity=".8"/><rect x="168" y="18" width="4" height="5" opacity=".95"/>
+          <rect x="212" y="30" width="4" height="5" opacity=".55"/><rect x="252" y="24" width="4" height="5" opacity=".85"/>
+          <rect x="296" y="34" width="4" height="5" opacity=".7"/><rect x="338" y="20" width="4" height="5" opacity=".9"/>
+          <rect x="382" y="32" width="4" height="5" opacity=".6"/><rect x="424" y="22" width="4" height="5" opacity=".95"/>
+          <rect x="466" y="34" width="4" height="5" opacity=".75"/><rect x="508" y="26" width="4" height="5" opacity=".85"/>
+          <rect x="550" y="36" width="4" height="5" opacity=".6"/><rect x="70" y="42" width="4" height="5" opacity=".5"/>
+          <rect x="320" y="44" width="4" height="5" opacity=".5"/><rect x="488" y="44" width="4" height="5" opacity=".55"/>
+        </g>
+      </svg>
+    </div>
+    <div class="pop" id="pop" aria-live="polite">
+      <span class="pct" id="popPct">0%</span>
+      <span class="verdict" id="popVerdict"></span>
+      <span class="happy" id="popHappy"></span>
+    </div>
+    <div class="roundflash" id="roundflash"></div>
+  </section>
+
+  <button class="action" id="actionBtn" type="button"></button>
+  <p class="hint" id="hint"></p>
+
+  <div class="rounds" id="rounds"></div>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="card" id="card">
+      <div class="cardclock" id="cardClock">23:59:59</div>
+      <div class="year">202<span class="y7">7</span></div>
+      <div class="bigscore" id="cardScore">0%</div>
+      <div class="cardverdict" id="cardVerdict"></div>
+      <div class="beat" id="cardBeat"></div>
+      <div class="word"><small id="wordLabel"></small><strong id="wordText"></strong></div>
+      <div class="meta" id="cardMeta"></div>
+      <div class="credit" id="credit"></div>
+      <div class="cardsky" aria-hidden="true">
+        <svg viewBox="0 0 400 52" preserveAspectRatio="none">
+          <path fill="#04061a" d="M0 52V30h26V16h22v14h16V10h26v20h18V22h24v8h16V8h28v22h20V18h24v12h18V12h26v18h20V24h22v6h16V14h26v16h20v22z"/>
+          <g fill="#ffd97a">
+            <rect x="34" y="22" width="3.5" height="4.5" opacity=".9"/><rect x="84" y="16" width="3.5" height="4.5" opacity=".6"/>
+            <rect x="136" y="14" width="3.5" height="4.5" opacity=".9"/><rect x="190" y="24" width="3.5" height="4.5" opacity=".7"/>
+            <rect x="238" y="18" width="3.5" height="4.5" opacity=".95"/><rect x="292" y="26" width="3.5" height="4.5" opacity=".6"/>
+            <rect x="340" y="20" width="3.5" height="4.5" opacity=".85"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="share-row">
+      <button class="share-btn main" id="shareBtn" type="button"></button>
+      <a class="share-btn wa" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="share-btn x" id="xBtn" href="#" target="_blank" rel="noopener">X</a>
+      <button class="share-btn copy" id="copyBtn" type="button"></button>
+    </div>
+    <div class="fallback" id="fallback"><input id="fallbackText" readonly /></div>
+    <button class="again" id="againBtn" type="button"></button>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- i18n ---------------- */
+  var STR = {
+    ar: {
+      title: 'وقّفها على <span class="gold">2027</span>',
+      sub: "السبعة بتتأرجح… دوس في اللحظة الصح وحطّها في مكانها!",
+      start: "ابدأ اللعب",
+      pause: "❚❚ وقّفها!",
+      next: "الجولة اللي بعدها",
+      seeResult: "شوف نتيجتك",
+      hint: "دوس في أي حتة على الشاشة عشان توقّف السبعة",
+      round: "الجولة", of: "من", tryLabel: "المحاولة", best: "الأفضل",
+      roundName: "الجولة",
+      faster: "أسرع!", fastest: "أسرع حاجة!",
+      challenge: function (s, t) { return "تحدّي! صاحبك وقّفها عند ⁦" + s + "%⁩" + (t ? " من المحاولة " + t : "") + " — تقدر تكسرها؟"; },
+      beat: "كسرت التحدّي! ★",
+      happy: "★ سنة سعيدة 2027 ★",
+      wordLabel: "كلمة سنتك 2027",
+      share: "شارك نتيجتك وتحدّى صحابك",
+      copy: "نسخ",
+      again: "العب تاني وحسّن نتيجتك",
+      copied: "اتنسخت! ابعتها لصحابك",
+      copyFail: "انسخ النص ده بنفسك:",
+      credit: "صُنعت بواسطة مينا سيد",
+      meta: function (t, rounds) { return "من المحاولة " + t + " · جولاتك: " + rounds; },
+      shareText: function (s, t, w) { return "وقّفت 2027 عند " + s + "% من المحاولة " + t + "! كلمة سنتي: " + w + ". تقدر تكسرها؟ العب Pause on 2027"; },
+      mute: "كتم الصوت", unmute: "تشغيل الصوت",
+      toMidnight: "لنص الليل", happyChip: "سنة سعيدة 2027!",
+      langBtn: "EN"
+    },
+    en: {
+      title: 'Pause on <span class="gold">2027</span>',
+      sub: "The 7 is swinging… tap at the perfect moment to land it in its slot!",
+      start: "Start playing",
+      pause: "❚❚ PAUSE!",
+      next: "Next round",
+      seeResult: "See your result",
+      hint: "Tap anywhere on the screen to freeze the 7",
+      round: "Round", of: "of", tryLabel: "Try", best: "Best",
+      roundName: "Round",
+      faster: "Faster!", fastest: "Full speed!",
+      challenge: function (s, t) { return "Challenge! Your friend paused 2027 at " + s + "%" + (t ? " on try " + t : "") + " — beat it!"; },
+      beat: "You beat the challenge! ★",
+      happy: "★ HAPPY 2027! ★",
+      wordLabel: "Your 2027 word",
+      share: "Share your score & challenge friends",
+      copy: "Copy",
+      again: "Play again & beat your score",
+      copied: "Copied! Send it to your friends",
+      copyFail: "Copy this text:",
+      credit: "Made by Mina Sayed",
+      meta: function (t, rounds) { return "On try " + t + " · Your rounds: " + rounds; },
+      shareText: function (s, t, w) { return "I paused 2027 at " + s + "% on try " + t + "! My 2027 word: " + w + ". Beat me! Play Pause on 2027"; },
+      mute: "Mute", unmute: "Unmute",
+      toMidnight: "to midnight", happyChip: "Happy 2027!",
+      langBtn: "عربي"
+    }
+  };
+
+  var VERDICTS = [
+    { min: 100, ar: "مظبوطة على الشعرة!", en: "PERFECT!" },
+    { min: 95, ar: "سيد نص الليل", en: "Midnight Master" },
+    { min: 85, ar: "قربت من نص الليل", en: "Almost midnight" },
+    { min: 70, ar: "طاقة سنة جديدة", en: "New Year energy" },
+    { min: 50, ar: "بتسخّن… كمّل", en: "Warming up" },
+    { min: 0, ar: "2027 لسه بيحمّل…", en: "2027 is still loading…" }
+  ];
+
+  var WORDS = [
+    { min: 100, words: [["انطلاقة صاروخية", "Rocket Launch"], ["أسطورة", "Legend"], ["نص الليل بالظبط", "Dead-on Midnight"]] },
+    { min: 95, words: [["صاروخ", "Rocket"], ["توهّج", "Glow-up"], ["قفزة", "Leap"]] },
+    { min: 85, words: [["عودة قوية", "Comeback"], ["لمعة", "Shine"], ["انطلاقة", "Takeoff"]] },
+    { min: 70, words: [["قصاصات ملوّنة", "Confetti"], ["بداية جديدة", "Fresh Start"], ["حماس", "Momentum"]] },
+    { min: 50, words: [["تسخين", "Warm-up"], ["محاولة تانية", "Second Try"], ["قريب", "Almost"]] },
+    { min: 0, words: [["لسه بيحمّل", "Still Loading"], ["إعادة تشغيل", "Reboot"], ["صبر", "Patience"]] }
+  ];
+
+  function verdictFor(score) {
+    for (var i = 0; i < VERDICTS.length; i++) if (score >= VERDICTS[i].min) return VERDICTS[i];
+    return VERDICTS[VERDICTS.length - 1];
+  }
+  function wordFor(score) {
+    for (var i = 0; i < WORDS.length; i++) {
+      if (score >= WORDS[i].min) {
+        var list = WORDS[i].words;
+        return list[Math.abs(score + tryCount) % list.length];
+      }
+    }
+    return WORDS[WORDS.length - 1].words[0];
+  }
+
+  /* ---------------- state ---------------- */
+  var params = new URLSearchParams(location.search);
+  function storeGet(k) { try { return window.localStorage.getItem("pause2027:" + k); } catch (e) { return null; } }
+  function storeSet(k, v) { try { window.localStorage.setItem("pause2027:" + k, String(v)); } catch (e) {} }
+  var langParam = params.get("lang");
+  var savedLang = storeGet("lang");
+  var lang = (langParam === "ar" || langParam === "en") ? langParam
+    : ((savedLang === "ar" || savedLang === "en") ? savedLang : "ar");
+
+  var challengeScore = parseInt(params.get("s"), 10);
+  var challengeTry = parseInt(params.get("t"), 10);
+  if (!(challengeScore >= 0 && challengeScore <= 100)) challengeScore = null;
+  if (!(challengeTry >= 1 && challengeTry <= 999)) challengeTry = null;
+
+  var state = "ready"; /* ready | playing | frozen | result */
+  var round = 1;
+  var tryCount = 1;
+  var scores = [];
+  var best = Math.min(100, Math.max(0, parseInt(storeGet("best"), 10) || 0));
+  var finalScore = 0;
+  var muted = storeGet("muted") === "1";
+  var perfect = false;
+
+  var SPEEDS = [2.55, 3.35, 4.35]; /* rad/s per round */
+  var phase = -Math.PI / 2;
+  var lastX = 0, curX = 0;
+  var slotCX = 0, slotCY = 0, amplitude = 120, sevenW = 60, sevenH = 100;
+  var frozenX = 0, frozenY = 0, frozenRot = 0;
+  var snapT = 1; /* 1 = no snap animation running */
+
+  /* ---------------- dom ---------------- */
+  function $(id) { return document.getElementById(id); }
+  var stage = $("stage"), slot = $("slot"), seven = $("seven"), stringEl = $("string"), pivot = $("pivot");
+  var actionBtn = $("actionBtn"), pop = $("pop"), popPct = $("popPct"), popVerdict = $("popVerdict"), popHappy = $("popHappy");
+  var roundflash = $("roundflash"), resultEl = $("result"), toast = $("toast");
+
+  /* ---------------- audio ---------------- */
+  var AC = null;
+  function ensureAudio() {
+    if (!AC) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) AC = new Ctx();
+    }
+    if (AC && AC.state === "suspended") AC.resume();
+  }
+  function tone(freq, t0, dur, gain, type) {
+    if (!AC || muted) return;
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, AC.currentTime + t0);
+    g.gain.linearRampToValueAtTime(gain, AC.currentTime + t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + t0 + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(AC.currentTime + t0); o.stop(AC.currentTime + t0 + dur + 0.05);
+  }
+  function tick() { tone(1318, 0, 0.05, 0.035, "triangle"); }
+  function chime(score) {
+    if (score >= 100) { [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.09, 0.5, 0.09, "triangle"); }); }
+    else if (score >= 85) { [659, 880, 1046].forEach(function (f, i) { tone(f, i * 0.08, 0.35, 0.08, "triangle"); }); }
+    else if (score >= 50) { tone(587, 0, 0.25, 0.07, "triangle"); tone(740, 0.09, 0.3, 0.07, "triangle"); }
+    else { tone(330, 0, 0.3, 0.06, "sine"); tone(262, 0.12, 0.4, 0.06, "sine"); }
+  }
+  function vibrate(pattern) { if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} } }
+
+  /* ---------------- fireworks ---------------- */
+  var canvas = $("fw"), ctx = canvas.getContext("2d");
+  var W = 0, H = 0, stars = [], parts = [], rockets = [];
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var COLORS = ["#ffd34d", "#ffe08a", "#9df0c0", "#8fb7ff", "#ff9ecb", "#ffffff"];
+  function resizeCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = [];
+    for (var i = 0; i < 110; i++) stars.push({ x: Math.random() * W, y: Math.random() * H * 0.75, r: Math.random() * 1.4 + 0.4, p: Math.random() * 6.28 });
+  }
+  function burst(x, y, count, power) {
+    if (reduced) count = Math.min(count, 24);
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var v = (Math.random() * 0.75 + 0.25) * (power || 260);
+      parts.push({
+        x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: 0, ttl: 0.9 + Math.random() * 0.9,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        r: 1.4 + Math.random() * 2.2
+      });
+    }
+  }
+  function launchRocket() {
+    rockets.push({ x: W * (0.15 + Math.random() * 0.7), y: H + 6, vy: -(H * 0.62 + Math.random() * H * 0.25), targetY: H * (0.14 + Math.random() * 0.3) });
+  }
+  var ambientTimer = 1.2;
+  function drawFireworks(dt, t) {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      ctx.globalAlpha = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.6 + s.p));
+      ctx.fillStyle = "#e8ecff";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (!reduced) {
+      ambientTimer -= dt;
+      if (ambientTimer <= 0) { launchRocket(); ambientTimer = 2.4 + Math.random() * 2.6; }
+    }
+    rockets = rockets.filter(function (r) {
+      r.y += r.vy * dt;
+      ctx.fillStyle = "#ffe08a";
+      ctx.beginPath(); ctx.arc(r.x, r.y, 2.2, 0, 6.29); ctx.fill();
+      if (r.y <= r.targetY) { burst(r.x, r.y, 46, 230); return false; }
+      return true;
+    });
+    parts = parts.filter(function (p) {
+      p.life += dt;
+      if (p.life >= p.ttl) return false;
+      p.vy += 300 * dt; p.vx *= (1 - 0.9 * dt); p.vy *= (1 - 0.35 * dt);
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      ctx.globalAlpha = Math.max(0, 1 - p.life / p.ttl);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+      return true;
+    });
+    ctx.globalAlpha = 1;
+  }
+  function burstAtStage(count, power) {
+    var r = stage.getBoundingClientRect();
+    burst(r.left + slotCX, Math.max(60, r.top + slotCY - 30), count, power);
+  }
+
+  /* ---------------- pendulum ---------------- */
+  function measure() {
+    var sr = stage.getBoundingClientRect();
+    var sl = slot.getBoundingClientRect();
+    slotCX = sl.left - sr.left + sl.width / 2;
+    slotCY = sl.top - sr.top + sl.height / 2;
+    sevenW = seven.offsetWidth; sevenH = seven.offsetHeight;
+    amplitude = Math.max(70, Math.min(168, sr.width * 0.36, slotCX - sevenW / 2 - 4, sr.width - slotCX - sevenW / 2 - 4));
+    var pivotY = Math.max(12, slotCY - 196);
+    pivot.style.left = slotCX + "px";
+    pivot.style.top = pivotY + "px";
+    pivot.dataset.y = pivotY;
+  }
+  function placeSeven(x) {
+    var ratio = amplitude ? x / amplitude : 0;
+    var y = -40 * ratio * ratio;
+    var rot = ratio * 15;
+    seven.style.transform = "translate(" + (slotCX - sevenW / 2 + x) + "px," + (slotCY - sevenH / 2 + y) + "px) rotate(" + rot + "deg)";
+    var pivotY = parseFloat(pivot.dataset.y || 12);
+    var dx = x, dy = (slotCY + y) - pivotY;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var ang = Math.atan2(dx, dy) * 180 / Math.PI;
+    stringEl.style.height = len + "px";
+    stringEl.style.transform = "translate(" + (slotCX - 1) + "px," + pivotY + "px) rotate(" + (-ang) + "deg)";
+    return { y: y, rot: rot };
+  }
+
+  var lastT = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    drawFireworks(dt, now / 1000);
+    if (state === "ready" || state === "playing") {
+      var speed = state === "ready" ? SPEEDS[0] * 0.8 : SPEEDS[round - 1];
+      phase += speed * dt;
+      lastX = curX;
+      curX = amplitude * Math.sin(phase);
+      placeSeven(curX);
+      slot.classList.toggle("hot", state === "playing" && Math.abs(curX) <= perfectWindow());
+      if (state === "playing" && ((lastX < 0 && curX >= 0) || (lastX > 0 && curX <= 0))) tick();
+    } else if (snapT < 1) {
+      snapT = Math.min(1, snapT + dt / 0.28);
+      var e = 1 - Math.pow(1 - snapT, 3);
+      var x = frozenX * (1 - e);
+      var ratio = amplitude ? x / amplitude : 0;
+      var y = frozenY * (1 - e);
+      seven.style.transform = "translate(" + (slotCX - sevenW / 2 + x) + "px," + (slotCY - sevenH / 2 + y) + "px) rotate(" + (frozenRot * (1 - e)) + "deg)";
+      if (snapT >= 1) { stringEl.style.opacity = "0"; pivot.style.opacity = "0"; }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------------- ui text ---------------- */
+  function t() { return STR[lang]; }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    $("title").innerHTML = t().title;
+    $("sub").textContent = t().sub;
+    $("hint").textContent = t().hint;
+    $("langBtn").textContent = t().langBtn;
+    $("shareBtn").textContent = t().share;
+    $("copyBtn").textContent = t().copy;
+    $("againBtn").textContent = t().again;
+    $("credit").textContent = t().credit;
+    $("footer").textContent = t().credit + " · Pause on 2027";
+    $("wordLabel").textContent = t().wordLabel;
+    popHappy.textContent = t().happy;
+    updateMuteBtn();
+    if (challengeScore !== null) {
+      var c = $("challenge");
+      c.textContent = t().challenge(challengeScore, challengeTry);
+      c.classList.add("show");
+    }
+    updateHUD(); updateAction(); renderRounds();
+    if (state === "result") fillCard();
+    if (state === "frozen" && scores.length) {
+      var s = scores[scores.length - 1];
+      popVerdict.textContent = verdictFor(s)[lang];
+    }
+    requestAnimationFrame(measure);
+  }
+  function updateHUD() {
+    $("hudRound").innerHTML = t().round + " <b>" + round + "</b> " + t().of + " 3";
+    $("hudTry").innerHTML = t().tryLabel + " <b>" + tryCount + "</b>";
+    $("hudBest").innerHTML = t().best + " <b>" + best + "%</b>";
+    $("hudBest").style.display = best > 0 ? "" : "none";
+    updateCountdown();
+  }
+  function updateAction() {
+    if (state === "ready") actionBtn.textContent = t().start;
+    else if (state === "playing") actionBtn.textContent = t().pause;
+    else if (state === "frozen") actionBtn.textContent = (perfect || round >= 3) ? t().seeResult : t().next;
+    actionBtn.hidden = state === "result";
+  }
+  function renderRounds() {
+    var box = $("rounds");
+    box.innerHTML = "";
+    for (var i = 0; i < 3; i++) {
+      var d = document.createElement("div");
+      d.className = "rscore" + (scores[i] !== undefined ? " done" : (state === "playing" && i === round - 1 ? " current" : ""));
+      d.innerHTML = t().roundName + " " + (i + 1) + "<b>" + (scores[i] !== undefined ? scores[i] + "%" : "—") + "</b>";
+      box.appendChild(d);
+    }
+  }
+  var speakerOn = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  var speakerOff = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>';
+  function updateMuteBtn() {
+    var b = $("muteBtn");
+    b.innerHTML = muted ? speakerOff : speakerOn;
+    b.setAttribute("aria-label", muted ? t().unmute : t().mute);
+  }
+
+  function updateCountdown() {
+    var el = $("hudCountdown");
+    if (!el) return;
+    var target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    var diff = target - Date.now();
+    if (diff <= 0) { el.innerHTML = "★ <b>" + t().happyChip + "</b>"; return; }
+    var sec = Math.floor(diff / 1000);
+    var d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600),
+        m = Math.floor((sec % 3600) / 60), ss = sec % 60;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    var clock = (d > 0 ? d + (lang === "ar" ? " يوم " : "d ") : "") + pad(h) + ":" + pad(m) + ":" + pad(ss);
+    el.innerHTML = t().toMidnight + " <b>" + clock + "</b>";
+  }
+  setInterval(updateCountdown, 1000);
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------------- game flow ---------------- */
+  function setClock(midnight) {
+    $("ch").textContent = midnight ? "00" : "23";
+    $("cm").textContent = midnight ? "00" : "59";
+    $("cs").textContent = midnight ? "00" : "59";
+    $("cardClock").textContent = midnight ? "00:00:00" : "23:59:59";
+  }
+  function resetStageVisuals() {
+    slot.classList.remove("landed", "hot");
+    stringEl.style.opacity = "1";
+    pivot.style.opacity = "1";
+    pop.classList.remove("show", "perfect");
+    snapT = 1;
+  }
+  function startRound() {
+    state = "playing";
+    document.body.classList.add("playing");
+    phase = -Math.PI / 2;
+    curX = -amplitude; lastX = curX;
+    resetStageVisuals();
+    measure();
+    updateHUD(); updateAction(); renderRounds();
+    if (round > 1) {
+      roundflash.textContent = t().roundName + " " + round + " — " + (round === 3 ? t().fastest : t().faster);
+      roundflash.classList.add("show");
+      setTimeout(function () { roundflash.classList.remove("show"); }, 550);
+    }
+  }
+  function startGame() {
+    ensureAudio();
+    scores = []; round = 1; perfect = false;
+    setClock(false);
+    resultEl.classList.remove("show");
+    $("fallback").classList.remove("show");
+    startRound();
+    burstAtStage(36, 220);
+  }
+  function perfectWindow() { return Math.max(9, amplitude * 0.06); }
+  function scoreFor(dist) {
+    var pw = perfectWindow();
+    if (dist <= pw) return 100;
+    var span = Math.max(40, amplitude * 0.92 - pw);
+    return Math.max(0, Math.round(100 - ((dist - pw) / span) * 100));
+  }
+  function xAtEvent(eventTime) {
+    if (typeof eventTime !== "number" || !isFinite(eventTime)) return curX;
+    var delta = Math.max(-120, Math.min(120, eventTime - lastT)) / 1000;
+    return amplitude * Math.sin(phase + SPEEDS[round - 1] * delta);
+  }
+  function freeze(eventTime) {
+    state = "frozen";
+    document.body.classList.remove("playing");
+    curX = xAtEvent(eventTime);
+    var dist = Math.abs(curX);
+    var score = scoreFor(dist);
+    scores.push(score);
+    if (score > best) { best = score; storeSet("best", best); }
+    perfect = score === 100;
+    slot.classList.remove("hot");
+    var placed = placeSeven(curX);
+    frozenX = curX; frozenY = placed.y; frozenRot = placed.rot;
+    if (perfect) {
+      snapT = 0;
+      slot.classList.add("landed");
+      var clock = $("clock");
+      clock.classList.remove("flip"); void clock.offsetWidth; clock.classList.add("flip");
+      setTimeout(function () { setClock(true); }, 260);
+      burstAtStage(150, 340);
+      setTimeout(function () { burst(W * 0.25, H * 0.25, 70, 280); }, 220);
+      setTimeout(function () { burst(W * 0.78, H * 0.2, 70, 280); }, 420);
+      vibrate([60, 60, 140]);
+    } else {
+      if (score >= 85) burstAtStage(80, 300);
+      else if (score >= 50) burstAtStage(34, 220);
+      vibrate(score >= 85 ? [40, 40, 70] : 35);
+    }
+    chime(score);
+    popPct.textContent = score + "%";
+    popVerdict.textContent = verdictFor(score)[lang];
+    pop.classList.toggle("perfect", perfect);
+    pop.classList.add("show");
+    updateHUD(); updateAction(); renderRounds();
+  }
+  function shareUrl() {
+    try {
+      var u = new URL(location.href);
+      u.search = ""; u.hash = "";
+      u.searchParams.set("s", finalScore);
+      u.searchParams.set("t", tryCount);
+      u.searchParams.set("lang", lang);
+      return u.toString();
+    } catch (e) { return location.href; }
+  }
+  function shareText(withUrl) {
+    var w = wordFor(finalScore)[lang === "ar" ? 0 : 1];
+    var text = t().shareText(finalScore, tryCount, w);
+    return withUrl ? text + "\n" + shareUrl() : text;
+  }
+  function fillCard() {
+    $("cardScore").textContent = finalScore + "%";
+    $("cardVerdict").textContent = verdictFor(finalScore)[lang];
+    $("wordText").textContent = wordFor(finalScore)[lang === "ar" ? 0 : 1];
+    $("cardMeta").textContent = t().meta(tryCount, scores.map(function (s) { return "⁦" + s + "%⁩"; }).join(" · "));
+    $("cardBeat").textContent = t().beat;
+    $("cardBeat").classList.toggle("show", challengeScore !== null && finalScore > challengeScore);
+    var txt = encodeURIComponent(shareText(true));
+    $("waBtn").href = "https://wa.me/?text=" + txt;
+    $("xBtn").href = "https://twitter.com/intent/tweet?text=" + txt;
+  }
+  function showResult() {
+    state = "result";
+    document.body.classList.remove("playing");
+    finalScore = Math.max.apply(null, scores);
+    if (finalScore === 100) setClock(true);
+    fillCard();
+    updateAction(); updateHUD();
+    resultEl.classList.add("show");
+    burstAtStage(finalScore >= 85 ? 110 : 50, 300);
+    setTimeout(function () {
+      resultEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    }, 60);
+  }
+  function primaryAction(eventTime) {
+    ensureAudio();
+    if (state === "ready") startGame();
+    else if (state === "playing") freeze(eventTime);
+    else if (state === "frozen") {
+      if (perfect || round >= 3) showResult();
+      else { round++; startRound(); }
+    }
+  }
+
+  /* ---------------- events ---------------- */
+  var suppressActionClick = false;
+  actionBtn.addEventListener("pointerdown", function (e) {
+    if (state === "playing") { e.preventDefault(); suppressActionClick = true; ensureAudio(); freeze(e.timeStamp); }
+  });
+  ["pointerup", "pointercancel", "keyup"].forEach(function (ev) {
+    actionBtn.addEventListener(ev, function () {
+      setTimeout(function () { suppressActionClick = false; }, 80);
+    });
+  });
+  actionBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (suppressActionClick) { suppressActionClick = false; return; }
+    primaryAction(e.timeStamp);
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button, a, input")) return;
+    if (state === "playing") { ensureAudio(); freeze(e.timeStamp); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" || e.code === "Enter") {
+      if (e.target === actionBtn) {
+        e.preventDefault();
+        if (!e.repeat) { suppressActionClick = true; primaryAction(e.timeStamp); }
+        return;
+      }
+      if (e.target.closest && e.target.closest("button, a, input")) return;
+      e.preventDefault();
+      primaryAction(e.timeStamp);
+    }
+  });
+  $("langBtn").addEventListener("click", function () {
+    lang = lang === "ar" ? "en" : "ar";
+    storeSet("lang", lang);
+    applyLang();
+    if (state === "result") fillCard();
+  });
+  $("muteBtn").addEventListener("click", function () {
+    muted = !muted;
+    storeSet("muted", muted ? "1" : "0");
+    updateMuteBtn();
+    if (!muted) { ensureAudio(); tone(880, 0, 0.12, 0.05, "triangle"); }
+  });
+  $("againBtn").addEventListener("click", function () {
+    tryCount++;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    startGame();
+  });
+
+  function copyText(text) {
+    function legacy() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacy(); });
+    }
+    return Promise.resolve(legacy());
+  }
+  function doCopy() {
+    copyText(shareText(true)).then(function (ok) {
+      if (ok) { showToast(t().copied); $("fallback").classList.remove("show"); }
+      else {
+        var fb = $("fallback"), input = $("fallbackText");
+        input.value = shareText(true);
+        fb.classList.add("show");
+        input.focus(); input.select();
+        showToast(t().copyFail);
+      }
+    });
+  }
+  $("copyBtn").addEventListener("click", doCopy);
+  $("shareBtn").addEventListener("click", function () {
+    var text = shareText(false);
+    if (navigator.share) {
+      navigator.share({ title: "Pause on 2027", text: text, url: shareUrl() }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        doCopy();
+      });
+    } else {
+      doCopy();
+    }
+  });
+
+  window.addEventListener("resize", function () { resizeCanvas(); measure(); if (state !== "playing" && state !== "ready") placeSeven(frozenX); });
+
+  /* ---------------- init ---------------- */
+  resizeCanvas();
+  applyLang();
+  measure();
+  placeSeven(-amplitude * 0.7);
+  requestAnimationFrame(loop);
+  setTimeout(function () { burst(W * 0.5, H * 0.22, 60, 260); }, 500);
+})();
+</script>
+</body>
+</html>
