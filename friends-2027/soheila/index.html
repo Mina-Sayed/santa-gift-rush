@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نوّري الشجرة يا سهيلة 🎄</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="هدية من مينا 🎄">
+<meta property="og:description" content="لعبة صغيرة ومعايدة كريسماس وسنة جديدة من مينا">
+<meta property="og:type" content="website">
+<meta name="description" content="لعبة صغيرة ومعايدة كريسماس وسنة جديدة لسهيلة من مينا">
+<meta property="og:title" content="نوّري الشجرة يا سهيلة 🎄">
+<meta property="og:description" content="طابقي الهدايا، نوّري الشجرة، وافتحي معايدتك">
+<meta property="og:type" content="website">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(120% 90% at 50% 0%,#0d3b2a 0%,#07231a 55%,#04150f 100%);
+    color:#f7ecd2;min-height:100dvh;overflow-x:hidden;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+  .wrap{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:18px 18px 28px;text-align:center}
+  .kicker{color:#e8c476;font-size:14px;letter-spacing:.5px;margin:0}
+  h1{font-size:29px;margin:6px 0 4px;line-height:1.35}
+  h1 .name{color:#ffd970}
+  .sub{color:#cfe3d4;font-size:15px;margin:0 0 4px;line-height:1.7}
+  .tree{position:relative;width:190px;height:205px;margin:6px auto 2px}
+  .layer{position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:solid transparent;border-right:solid transparent}
+  .l1{top:26px;border-left-width:52px;border-right-width:52px;border-bottom:72px solid #14532d;z-index:3}
+  .l2{top:72px;border-left-width:72px;border-right-width:72px;border-bottom:82px solid #166534;z-index:2}
+  .l3{top:122px;border-left-width:92px;border-right-width:92px;border-bottom:78px solid #15803d;z-index:1}
+  .trunk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26px;height:22px;background:#7c4a21;border-radius:3px}
+  .star{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:34px;z-index:5;
+    filter:grayscale(1) brightness(.55);transition:filter .6s,transform .6s}
+  .tree.lit .star{filter:none;transform:translateX(-50%) scale(1.25);text-shadow:0 0 24px #ffd970}
+  .bulb{position:absolute;width:13px;height:13px;border-radius:50%;z-index:4;background:#3f5a49;
+    transition:background .4s,box-shadow .4s}
+  .bulb.on{box-shadow:0 0 14px 3px currentColor}
+  .stats{display:flex;justify-content:center;gap:22px;color:#cfe3d4;font-size:14px;margin:8px 0 12px}
+  .stats b{color:#e8c476;font-size:17px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .card{aspect-ratio:3/4;perspective:600px;background:none;border:none;padding:0;cursor:pointer;font-family:inherit}
+  .inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+  .card.flip .inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .back{background:linear-gradient(150deg,#8c1d2f,#6d1224);border:2px solid rgba(232,196,118,.65);
+    color:#e8c476;font-size:26px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .front{background:linear-gradient(160deg,#fdf6e0,#f3e2b3);transform:rotateY(180deg);font-size:38px;
+    border:2px solid #e8c476}
+  .card.matched .front{background:linear-gradient(160deg,#ffe9a8,#f7cf6b);box-shadow:0 0 18px rgba(247,207,107,.75)}
+  .card.matched{cursor:default}
+  .win{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;
+    background:rgba(3,18,12,.78);padding:20px;overflow-y:auto}
+  .win.show{display:flex}
+  .win-card{background:linear-gradient(165deg,#0d3b2a,#07231a);border:2px solid #e8c476;border-radius:22px;
+    max-width:420px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);
+    animation:pop .5s cubic-bezier(.2,1.6,.4,1);margin:auto}
+  @keyframes pop{from{transform:scale(.92)}to{transform:scale(1)}}
+  .win-card .big{font-size:46px;margin:0}
+  .win-card h2{margin:8px 0 2px;font-size:24px;line-height:1.5}
+  .win-card .en{color:#e8c476;font-size:15px;letter-spacing:.5px;margin:2px 0 14px}
+  .win-card .msg{font-size:18px;line-height:1.95;color:#fdf6e0;margin:0 0 6px}
+  .win-card .sign{color:#cfe3d4;font-size:16px;margin:0 0 20px}
+  .again{background:#e8c476;color:#07231a;border:none;border-radius:999px;padding:12px 30px;
+    font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+  .foot{color:#8fb39c;font-size:13px;margin-top:16px}
+  @media (max-height:700px){.tree{transform:scale(.8);margin:-14px auto -24px}h1{font-size:25px}.wrap{padding-top:12px}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <p class="kicker">🎄 هدية صغيرة من مينا 🎁</p>
+  <h1>كل سنة وانتي طيبة يا <span class="name">سهيلة</span></h1>
+  <p class="sub">طابقي الهدايا اللي شبه بعض عشان تنوّري الشجرة وتفتحي معايدتك 🎅</p>
+
+  <div class="tree" id="tree">
+    <div class="star">⭐</div>
+    <div class="layer l3"></div><div class="layer l2"></div><div class="layer l1"></div>
+    <div class="trunk"></div>
+  </div>
+
+  <div class="stats">
+    <span>أزواج <b id="pairs">0</b>/4</span>
+    <span>محاولات <b id="moves">0</b></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="foot">Merry Christmas · Happy New Year 2027 ✨</p>
+</div>
+
+<div class="win" id="win">
+  <div class="win-card">
+    <p class="big">🎄✨</p>
+    <h2>عيد ميلاد مجيد وسنة جديدة سعيدة يا سهيلة 🎄</h2>
+    <p class="en">Merry Christmas · Happy New Year 2027</p>
+    <p class="msg">يا سو يا حبيبة قلبي، يمكن مبقولكيش ده كتير بس وجودك في حياتي بيفرق معايا أوي.<br>انتي من الناس اللي بتهون عليا الدنيا من غير ما تحس.<br>كل سنة وانتي أختي وصاحبتي وحبيبتي، وربنا يخليكي ليا ويديم عشرتنا العمر كله.</p>
+    <p class="sign">— مينا ❤️</p>
+    <button class="again" id="again">العبى تاني 🎁</button>
+  </div>
+</div>
+
+<script>
+const tree=document.getElementById("tree");
+const bulbColors=["#ff5a5a","#ffd970","#6ee7a0","#6ec3ff","#ff9de2","#ffb38a"];
+const bulbSpots=[[50,58],[38,86],[62,86],[30,116],[50,110],[70,116],[24,150],[42,146],[58,146],[76,150],[36,172],[64,172]];
+const bulbs=bulbSpots.map(([x,y],i)=>{
+  const d=document.createElement("div");d.className="bulb";
+  d.style.left=`calc(${x}% - 6px)`;d.style.top=y+"px";
+  d.style.color=bulbColors[i%bulbColors.length];
+  tree.appendChild(d);return d;
+});
+
+const ICONS=["🎁","🎄","🔔","⛄"];
+const grid=document.getElementById("grid");
+let open=[],matched=0,moves=0,lock=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+  grid.innerHTML="";open=[];matched=0;moves=0;lock=false;
+  document.getElementById("pairs").textContent="0";
+  document.getElementById("moves").textContent="0";
+  tree.classList.remove("lit");
+  bulbs.forEach(b=>{b.classList.remove("on");b.style.background="#3f5a49"});
+  document.getElementById("win").classList.remove("show");
+  shuffle([...ICONS,...ICONS]).forEach(icon=>{
+    const c=document.createElement("button");c.className="card";c.dataset.icon=icon;
+    c.setAttribute("aria-label","كارت هدية");
+    c.innerHTML=`<div class="inner"><div class="face back">🎄</div><div class="face front">${icon}</div></div>`;
+    c.onclick=()=>flip(c);
+    grid.appendChild(c);
+  });
+}
+function flip(c){
+  if(lock||c.classList.contains("flip"))return;
+  c.classList.add("flip");open.push(c);
+  if(open.length<2)return;
+  moves++;document.getElementById("moves").textContent=moves;
+  const [a,b]=open;open=[];
+  if(a.dataset.icon===b.dataset.icon){
+    a.classList.add("matched");b.classList.add("matched");
+    matched++;document.getElementById("pairs").textContent=matched;
+    bulbs.slice((matched-1)*3,matched*3).forEach(x=>{x.classList.add("on");x.style.background=x.style.color});
+    if(navigator.vibrate)navigator.vibrate(60);
+    if(matched===4){tree.classList.add("lit");setTimeout(showWin,700)}
+  }else{
+    lock=true;
+    setTimeout(()=>{a.classList.remove("flip");b.classList.remove("flip");lock=false},750);
+  }
+}
+function showWin(){
+  tree.classList.add("lit");
+  bulbs.forEach(x=>{x.classList.add("on");x.style.background=x.style.color});
+  document.getElementById("win").classList.add("show");
+  if(navigator.vibrate)navigator.vibrate([80,60,80]);
+  confetti();
+}
+window.showWin=showWin;
+document.getElementById("again").onclick=start;
+start();
+
+const cv=document.getElementById("snow"),ctx=cv.getContext("2d");
+let W,H,flakes=[],parts=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+size();addEventListener("resize",size);
+for(let i=0;i<70;i++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.4,s:.4+Math.random()*.9,ph:Math.random()*6.28});
+function confetti(){
+  for(let i=0;i<140;i++)parts.push({x:W/2,y:H*0.35,vx:(Math.random()-.5)*11,vy:-Math.random()*9-3,
+    r:3+Math.random()*4,c:bulbColors[i%bulbColors.length],life:90+Math.random()*50});
+}
+(function loop(t){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  flakes.forEach(f=>{
+    f.y+=f.s;f.x+=Math.sin(t/900+f.ph)*.4;
+    if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill();
+  });
+  parts=parts.filter(p=>p.life-->0);
+  parts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.22;
+    ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill();
+  });
+  requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>

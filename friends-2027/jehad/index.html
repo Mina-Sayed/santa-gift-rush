@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ذكرياتنا ما ضاعتش يا جوجو 🎄</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="هدية من مينا 🎄">
+<meta property="og:description" content="لعبة صغيرة ومعايدة كريسماس وسنة جديدة من مينا">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  min-height:100dvh;color:#fff7f0;overflow-x:hidden;
+  background:
+    radial-gradient(600px 400px at 85% -5%,rgba(255,183,197,.35),transparent 60%),
+    radial-gradient(500px 500px at 0% 110%,rgba(212,175,55,.25),transparent 60%),
+    linear-gradient(165deg,#3b103f 0%,#2a0e2e 55%,#1d0822 100%);
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.wrap{position:relative;z-index:2;max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px 16px 22px;text-align:center}
+.badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,215,130,.55);
+  color:#ffe3a3;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;letter-spacing:.2px}
+h1{margin:10px 0 2px;font-size:31px;line-height:1.25;color:#ffd9e2;text-shadow:0 2px 14px rgba(255,105,150,.35)}
+.sub{margin:2px 0 0;font-size:19px;font-weight:700;color:#fff}
+.how{margin:10px auto 4px;font-size:15.5px;line-height:1.7;color:#f3dbe8;max-width:340px}
+.progress{width:100%;margin:10px auto 12px;font-size:15px;font-weight:800;color:#ffe3a3}
+.bar{height:9px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;max-width:320px;margin:6px auto 0}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff8fab,#ffd166);transition:width .5s}
+.grid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:360px;margin:0 auto}
+.card{perspective:700px;height:140px;cursor:pointer;border:0;background:none;padding:0;font-family:inherit}
+.inner{position:relative;width:100%;height:100%;transition:transform .65s cubic-bezier(.3,1.4,.4,1);transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:linear-gradient(150deg,#5b215e,#431544);border:2px solid rgba(255,209,102,.65);
+  box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 0 0 4px rgba(255,255,255,.05)}
+.front .emo{font-size:40px;line-height:1}
+.front .tap{font-size:13px;font-weight:700;color:#ffd9e2}
+.front .stars{position:absolute;inset:6px;border:1.5px dashed rgba(255,209,102,.4);border-radius:13px;pointer-events:none}
+.back{background:linear-gradient(160deg,#fff3e2,#ffe0e8);color:#5b2140;transform:rotateY(180deg);
+  border:2px solid #ffd166;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.back .emo{font-size:27px;line-height:1}
+.back p{margin:0;font-size:14.5px;font-weight:700;line-height:1.55}
+.card.locked .front{filter:saturate(.55) brightness(.85)}
+.card.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(5px)}55%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.hint{min-height:24px;margin:12px 0 0;font-size:14.5px;color:#ffe3a3;font-weight:700}
+.foot{margin-top:8px;font-size:12.5px;color:rgba(255,240,245,.65);letter-spacing:.4px}
+/* win */
+#win{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(24,4,28,.72);backdrop-filter:blur(3px)}
+#win.show{display:flex}
+.win-card{background:linear-gradient(170deg,#fffaf2,#ffe9ef);color:#4a1a3a;border-radius:26px;max-width:380px;width:100%;
+  max-height:94dvh;overflow:auto;padding:24px 22px 20px;text-align:center;border:3px solid #ffd166;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);animation:pop .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.85) translateY(24px)}}
+.win-card .tree{font-size:46px;line-height:1.1}
+.win-card h2{margin:6px 0 2px;font-size:24px;line-height:1.45;color:#7a1f4d}
+.win-card .en{margin:2px 0 10px;font-size:13.5px;font-weight:700;letter-spacing:1.2px;color:#a8792a;direction:ltr}
+.win-card .personal{margin:0;font-size:17px;line-height:1.9;font-weight:600}
+.win-card .sign{margin:12px 0 16px;font-size:18px;font-weight:800;color:#c2185b}
+.btn{background:linear-gradient(90deg,#d6336c,#f59f00);color:#fff;border:0;border-radius:999px;
+  padding:13px 34px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px rgba(214,51,108,.4)}
+.btn:active{transform:scale(.96)}
+.confetti{position:fixed;top:-14px;z-index:30;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.9}}
+@media (max-height:700px){.card{height:108px}h1{font-size:26px}.how{font-size:14.5px}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main class="wrap">
+  <span class="badge">🎄 كريسماس وسنة جديدة 2027 ✨</span>
+  <h1>ذكرياتنا ما ضاعتش</h1>
+  <p class="sub">كل سنة وانتي طيبة يا جوجو 🎉</p>
+  <p class="how">قدامك ٦ كروت من ذكرياتنا الحلوة.. دوسي على كل كارت واقلبيه، وسيبي كارت الصور للآخر 📸</p>
+  <div class="progress">فتحتي <span id="count">٠</span> من ٦ كروت
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="hint" id="hint"></p>
+  <p class="foot">Merry Christmas · Happy New Year 2027</p>
+</main>
+
+<div id="win" role="dialog" aria-modal="true">
+  <div class="win-card">
+    <div class="tree">🎄✨</div>
+    <h2>عيد ميلاد مجيد وسنة جديدة سعيدة يا جوجو 🎄</h2>
+    <p class="en">Merry Christmas · Happy New Year 2027</p>
+    <p class="personal">بصي يا جوجو، الصور ممكن تضيع بس الأيام الحلوة اللي عشناها سوا عمرها ما تتنسي.<br>ربنا يخليكي ليا يا حبيبتي ويا صاحبتي وأختي، وكل سنة وانتي بخير يا قلبي.<br>عشرة عمر كبيرة ولسه عندنا سنين كتير وذكريات أحلى نعيشها مع بعض.</p>
+    <p class="sign">— مينا ❤️</p>
+    <button class="btn" onclick="playAgain()">العبى تاني 🔄</button>
+  </div>
+</div>
+
+<script>
+var CARDS=[
+ {emo:"☕",line:"قهوة وحواديت ما بتخلصش.. أحلى قعدة دايمًا معاكي"},
+ {emo:"😂",line:"ضحكتك بتعدي، وبنضحك على أتفه حاجة سوا"},
+ {emo:"🚶‍♀️",line:"مشاوير ولف وكلام من القلب ما بيتنسيش"},
+ {emo:"🎁",line:"وجودك في حياتي نفسه أحلى هدية"},
+ {emo:"⭐",line:"إنتي نجمة منورة في حياة كل اللي يعرفوكي"},
+ {emo:"📸",line:"وعد: السنة دي نتصور صور جديدة ونعمل ذكريات أحلى من اللي فاتت!",last:true}
+];
+var opened=0, done=false;
+var grid=document.getElementById('grid'), hint=document.getElementById('hint');
+var arNums=['٠','١','٢','٣','٤','٥','٦'];
+function build(){
+  grid.innerHTML=''; opened=0; done=false; updateProgress(); hint.textContent='';
+  CARDS.forEach(function(c,i){
+    var b=document.createElement('button');
+    b.className='card'+(c.last?' locked':'');
+    b.setAttribute('aria-label','كارت ذكرى '+(i+1));
+    b.innerHTML='<span class="inner" style="display:block">'+
+      '<span class="face front"><span class="stars"></span><span class="emo">'+c.emo+'</span>'+
+      '<span class="tap">'+(c.last?'دي خليها للآخر ✨':'دوسي واقلبي 👆')+'</span></span>'+
+      '<span class="face back"><span class="emo">'+c.emo+'</span><p>'+c.line+'</p></span></span>';
+    b.addEventListener('click',function(){flip(b,c);});
+    grid.appendChild(b);
+  });
+}
+function updateProgress(){
+  document.getElementById('count').textContent=arNums[opened];
+  document.getElementById('barFill').style.width=(opened/6*100)+'%';
+}
+function flip(el,c){
+  if(el.classList.contains('flipped')||done) return;
+  if(c.last && opened<5){
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    hint.textContent='استني يا جوجو 😄 افتحي الخمسة الأول، وكارت الصور ده مفاجأة الآخر 📸';
+    return;
+  }
+  el.classList.add('flipped'); opened++; updateProgress();
+  if(c.last){
+    done=true; hint.textContent='دي بداية ذكريات جديدة يا جوجو 📸✨';
+    burst(90); setTimeout(showWin,1700);
+  }else if(opened===5){
+    var last=grid.children[5]; last.classList.remove('locked');
+    last.querySelector('.tap').textContent='دلوقتي دوري 📸 دوسي عليا';
+    hint.textContent='فاضل كارت الصور.. يلا افتحيه 📸';
+  }else{
+    hint.textContent=['حلوة الذكرى دي صح؟ 💜','لسه في ذكريات أحلى جاية ✨','كملي يا جوجو 🌸','قربنا نخلص 🎉'][opened-1]||'';
+  }
+}
+function showWin(){
+  document.getElementById('win').classList.add('show'); burst(120);
+}
+function playAgain(){
+  document.getElementById('win').classList.remove('show'); build();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function burst(n){
+  var colors=['#ff8fab','#ffd166','#fff3e2','#c77dff','#ff5d8f'];
+  for(var i=0;i<n;i++){
+    var d=document.createElement('div'); d.className='confetti';
+    var s=6+Math.random()*7;
+    d.style.cssText='left:'+(Math.random()*100)+'vw;width:'+s+'px;height:'+(s*0.55)+'px;background:'+
+      colors[i%colors.length]+';animation-duration:'+(2.2+Math.random()*2)+'s;animation-delay:'+(Math.random()*0.5)+'s';
+    document.body.appendChild(d);
+    (function(el){setTimeout(function(){el.remove();},5200);})(d);
+  }
+}
+/* snow */
+(function(){
+  var cv=document.getElementById('snow'),ctx=cv.getContext('2d'),flakes=[];
+  function size(){cv.width=innerWidth;cv.height=innerHeight;}
+  size(); addEventListener('resize',size);
+  for(var i=0;i<70;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.6,s:.4+Math.random()*1.1,ph:Math.random()*6.28});
+  (function tick(t){
+    ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle='rgba(255,255,255,.85)';
+    flakes.forEach(function(f){
+      f.y+=f.s; f.x+=Math.sin(t/900+f.ph)*.35;
+      if(f.y>cv.height+4){f.y=-4;f.x=Math.random()*cv.width;}
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.29);ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  })(0);
+})();
+build();
+</script>
+</body>
+</html>
